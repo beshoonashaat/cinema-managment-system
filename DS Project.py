@@ -2,7 +2,7 @@ import streamlit as st
 import random
 import pandas as pd
 
-# --- 1. Movie Class Definition ---
+# --- Movie Class Definition ---
 class Movie:
     def __init__(self, title, genre, duration, available_seats, price):
         self.title = title
@@ -11,7 +11,7 @@ class Movie:
         self.available_seats = available_seats
         self.price = price
 
-# --- 2. Ticket Class ---
+# --- Ticket Class ---
 class Ticket:
     def __init__(self, ticket_id, movie_obj, customer_name, seat_number, show_time):
         self.ticket_id = ticket_id
@@ -20,7 +20,7 @@ class Ticket:
         self.seat_number = seat_number
         self.show_time = show_time
 
-# --- 3. Session State Initialization ---
+# --- Session State Initialization ---
 def initialize_data():
     if 'movie_list' not in st.session_state:
         titles = ["Inception", "The Dark Knight", "Interstellar", "Avatar", "Joker", 
@@ -35,7 +35,7 @@ def initialize_data():
 
 initialize_data()
 
-# --- 4. UI Layout ---
+# --- UI Layout ---
 st.set_page_config(page_title="Cinema Management", layout="wide")
 st.title("🎬 Cinema Management System")
 
@@ -52,7 +52,7 @@ st.table(movie_display_data)
 
 st.divider()
 
-# --- 5. Booking Section ---
+# --- Booking Section ---
 st.subheader("🎟️ New Reservation")
 col1, col2 = st.columns(2)
 
@@ -69,7 +69,7 @@ if st.button("Confirm Booking", use_container_width=True):
     if cust_name and seat_choice:
         movie_obj = next(m for m in st.session_state.movie_list if m.title == selected_title)
         
-        # Validation: Same seat for same movie
+        # Same seat for same movie
         is_seat_taken = any(
             t.movie.title == selected_title and t.seat_number == seat_choice 
             for t in st.session_state.issued_tickets
@@ -95,7 +95,6 @@ if st.button("Confirm Booking", use_container_width=True):
 
 st.divider()
 
-# --- 6. Booked Tickets Display ---
 st.subheader("📋 Booked Tickets Log")
 
 if st.session_state.issued_tickets:
@@ -110,17 +109,16 @@ if st.session_state.issued_tickets:
             "Time": t.show_time
         })
     
-    # Display using a clean Dataframe
     df = pd.DataFrame(ticket_log)
     st.dataframe(df, use_container_width=True, hide_index=True)
 
-    # Optional: Cancel Ticket Feature
+    # Cancel Ticket
     with st.expander("Cancel a Ticket"):
         cancel_id = st.selectbox("Select Ticket ID to Cancel:", [t.ticket_id for t in st.session_state.issued_tickets])
         if st.button("Cancel Reservation"):
             for t in st.session_state.issued_tickets:
                 if t.ticket_id == cancel_id:
-                    # Return seat to movie inventory
+                    # Return seat to movie 
                     t.movie.available_seats += 1
                     st.session_state.issued_tickets.remove(t)
                     st.toast(f"Ticket {cancel_id} cancelled.")
